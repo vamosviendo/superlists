@@ -15,7 +15,7 @@ class NewVisitorTest(unittest.TestCase):
         self.browser.get("http://localhost:8000")
 
         # Observa que el título y el encabezado de la página mencionan listas de tareas
-        self.assertIn("To-Do", self.browser.title)
+        self.assertIn("tareas pendientes", self.browser.title)
 
         # Se la invita a cargar una tarea inmediatamente
         self.fail("Terminar el test!")
