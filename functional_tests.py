@@ -20,7 +20,7 @@ class NewVisitorTest(unittest.TestCase):
         # Observa que el título y el encabezado de la página mencionan listas de tareas
         self.assertIn("tareas pendientes", self.browser.title)
         header_text = self.browser.find_element(By.TAG_NAME, "h1").text
-        self.assertIn("Tareas pendientes", header_text)
+        self.assertIn("tareas pendientes", header_text)
 
         # Se la invita a cargar una tarea inmediatamente
         inputbox = self.browser.find_element(By.ID, "id_new_item")
@@ -36,7 +36,10 @@ class NewVisitorTest(unittest.TestCase):
 
         table = self.browser.find_element(By.ID, "id_list_table")
         rows = table.find_elements(By.TAG_NAME, "tr")
-        self.assertTrue(any(row.text == "1. Comprar plumas de pavo real" for row in rows))
+        self.assertTrue(
+            any(row.text == "1. Comprar plumas de pavo real" for row in rows),
+            "Nueva tarea pendiente no aparece en la tabla"
+        )
 
         # Todavía hay una caja de texto invitándola a agregar otro item.
         # Ingresa "Usar plumas de pavo real para hacer una mosca"
