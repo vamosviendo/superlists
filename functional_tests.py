@@ -12,6 +12,11 @@ class NewVisitorTest(unittest.TestCase):
     def tearDown(self):
         self.browser.quit()
 
+    def buscar_fila_en_tabla_de_lista(self, texto):
+        table = self.browser.find_element(By.ID, "id_list_table")
+        rows = table.find_elements(By.TAG_NAME, "tr")
+        self.assertIn(texto, [row.text for row in rows])
+
     def test_puede_empezar_una_lista_de_tareas(self):
         # Edith oyó sobre una nueva app de tareas pendientes online
         # Va a mirar su homepage
@@ -34,12 +39,7 @@ class NewVisitorTest(unittest.TestCase):
         inputbox.send_keys(Keys.ENTER)
         time.sleep(1)
 
-        table = self.browser.find_element(By.ID, "id_list_table")
-        rows = table.find_elements(By.TAG_NAME, "tr")
-        self.assertTrue(
-            any(row.text == "1. Comprar plumas de pavo real" for row in rows),
-            f"Nueva tarea pendiente no aparece en la tabla. El contenido de la tabla es: \n{table.text}"
-        )
+        self.buscar_fila_en_tabla_de_lista("1. Comprar plumas de pavo real")
 
         # Todavía hay una caja de texto invitándola a agregar otro item.
         # Ingresa "Usar plumas de pavo real para hacer una mosca"
@@ -49,16 +49,8 @@ class NewVisitorTest(unittest.TestCase):
         time.sleep(1)
 
         # La página vuelva a actualizarse, y ahora muestra ambos items en su lista
-        table = self.browser.find_element(By.ID, "id_list_table")
-        rows = table.find_elements(By.TAG_NAME, "tr")
-        self.assertIn(
-            "2. Usar plumas de pavo real para hacer una mosca",
-            [row.text for row in rows]
-        )
-        self.assertIn(
-            "1. Comprar plumas de pavo real",
-            [row.text for row in rows]
-        )
+        self.buscar_fila_en_tabla_de_lista("2. Usar plumas de pavo real para hacer una mosca")
+        self.buscar_fila_en_tabla_de_lista("1. Comprar plumas de pavo real")
 
         # Satisfecha, se vuelve a la cama.
 
