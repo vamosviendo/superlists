@@ -1,5 +1,7 @@
 from django.test import TestCase
 
+from listas.models import Item
+
 
 class HomePageTest(TestCase):
     def test_pagina_home_devuelve_html_correcto_2(self):
@@ -15,3 +17,22 @@ class HomePageTest(TestCase):
         response = self.client.post("/", data={"item_text": "Un nuevo item de la lista"})
         self.assertContains(response, "Un nuevo item de la lista")
         self.assertTemplateUsed(response, "home.html")
+
+
+class ItemModelTest(TestCase):
+    def test_guarda_y_recupera_items(self):
+        primer_item = Item()
+        primer_item.texto = "El primer item de lista de la historia"
+        primer_item.save()
+
+        segundo_item = Item()
+        segundo_item.texto = "Item segundo"
+        segundo_item.save()
+
+        items_guardados = Item.objects.all()
+        self.assertEqual(items_guardados.count(), 2)
+
+        primer_item_guardado = items_guardados[0]
+        segundo_item_guardado = items_guardados[1]
+        self.assertEqual(primer_item_guardado.texto, "El primer item de lista de la historia")
+        self.assertEqual(segundo_item_guardado.texto, "Item segundo")
