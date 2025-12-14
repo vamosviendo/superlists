@@ -1,7 +1,14 @@
 from django.test import TestCase
+from django.http import HttpRequest
 
-# Create your tests here.
+from listas.views import home_page
 
-class SmokeTest(TestCase):
-    def test_mala_matematica(self):
-        self.assertEqual(1 + 1, 3)
+
+class HomePageTest(TestCase):
+    def test_pagina_home_devuelve_html_correcto(self):
+        request = HttpRequest()
+        response = home_page(request)
+        html = response.content.decode("utf8")
+        self.assertIn("<title>Lista de tareas pendientes</title>", html)
+        self.assertTrue(html.startswith("<html>"))
+        self.assertTrue(html.endswith("</html>"))
