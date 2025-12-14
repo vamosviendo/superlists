@@ -38,14 +38,27 @@ class NewVisitorTest(unittest.TestCase):
         rows = table.find_elements(By.TAG_NAME, "tr")
         self.assertTrue(
             any(row.text == "1. Comprar plumas de pavo real" for row in rows),
-            "Nueva tarea pendiente no aparece en la tabla"
+            f"Nueva tarea pendiente no aparece en la tabla. El contenido de la tabla es: \n{table.text}"
         )
 
         # Todavía hay una caja de texto invitándola a agregar otro item.
         # Ingresa "Usar plumas de pavo real para hacer una mosca"
-        self.fail("Terminar el test")
+        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        inputbox.send_keys("Usar plumas de pavo real para hacer una mosca")
+        inputbox.send_keys(Keys.ENTER)
+        time.sleep(1)
 
         # La página vuelva a actualizarse, y ahora muestra ambos items en su lista
+        table = self.browser.find_element(By.ID, "id_list_table")
+        rows = table.find_elements(By.TAG_NAME, "tr")
+        self.assertIn(
+            "2. Usar plumas de pavo real para hacer una mosca",
+            [row.text for row in rows]
+        )
+        self.assertIn(
+            "1. Comprar plumas de pavo real",
+            [row.text for row in rows]
+        )
 
         # Satisfecha, se vuelve a la cama.
 
