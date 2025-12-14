@@ -1,5 +1,8 @@
+import time
 import unittest
 from selenium import webdriver
+from selenium.webdriver import Keys
+from selenium.webdriver.common.by import By
 
 
 class NewVisitorTest(unittest.TestCase):
@@ -16,17 +19,28 @@ class NewVisitorTest(unittest.TestCase):
 
         # Observa que el título y el encabezado de la página mencionan listas de tareas
         self.assertIn("tareas pendientes", self.browser.title)
+        header_text = self.browser.find_element(By.TAG_NAME, "h1").text
+        self.assertIn("Tareas pendientes", header_text)
 
         # Se la invita a cargar una tarea inmediatamente
-        self.fail("Terminar el test!")
+        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        self.assertEqual(inputbox.get_attribute("placeholder"), "Ingrese una tarea pendiente")
 
         # Tipea "Comprar plumas de pavo real" en una caja de texto
+        inputbox.send_keys("Comprar plumas de pavo real")
 
         # Cuando pulsa enter, la página se actualiza y ahora muestra
         # "1: Comprar plumas de pavo real" como item de una lista de tareas
+        inputbox.send_keys(Keys.ENTER)
+        time.sleep(1)
+
+        table = self.browser.find_element(By.ID, "id_list_table")
+        rows = table.find_elements(By.TAG_NAME, "tr")
+        self.assertTrue(any(row.text == "1. Comprar plumas de pavo real" for row in rows))
 
         # Todavía hay una caja de texto invitándola a agregar otro item.
         # Ingresa "Usar plumas de pavo real para hacer una mosca"
+        self.fail("Terminar el test")
 
         # La página vuelva a actualizarse, y ahora muestra ambos items en su lista
 
