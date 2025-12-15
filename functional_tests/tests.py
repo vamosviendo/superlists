@@ -1,11 +1,12 @@
 import time
-import unittest
+
+from django.test import LiveServerTestCase
 from selenium import webdriver
 from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
 
-class NewVisitorTest(unittest.TestCase):
+class NewVisitorTest(LiveServerTestCase):
     def setUp(self):
         self.browser = webdriver.Firefox()
 
@@ -20,7 +21,7 @@ class NewVisitorTest(unittest.TestCase):
     def test_puede_empezar_una_lista_de_tareas(self):
         # Edith oyó sobre una nueva app de tareas pendientes online
         # Va a mirar su homepage
-        self.browser.get("http://localhost:8000")
+        self.browser.get(self.live_server_url)
 
         # Observa que el título y el encabezado de la página mencionan listas de tareas
         self.assertIn("tareas pendientes", self.browser.title)
@@ -53,7 +54,3 @@ class NewVisitorTest(unittest.TestCase):
         self.buscar_fila_en_tabla_de_lista("1. Comprar plumas de pavo real")
 
         # Satisfecha, se vuelve a la cama.
-
-
-if __name__ == "__main__":
-    unittest.main()
