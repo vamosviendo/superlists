@@ -11,8 +11,10 @@ def home_page(request):
         Item.objects.create(texto=request.POST["item_text"])
         return redirect("/")
 
+    items = Item.objects.all()
+
     return render(
         request,
         "home.html",
-        {"new_item_text": request.POST.get("item_text", "")}
+        {"items": items}
     )

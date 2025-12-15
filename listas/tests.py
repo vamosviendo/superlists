@@ -13,6 +13,15 @@ class HomePageTest(TestCase):
         self.assertContains(response, '<form method="POST">')
         self.assertContains(response, '<input name="item_text"')
 
+    def test_muestra_todos_los_items_de_la_lista(self):
+        Item.objects.create(texto="item 1")
+        Item.objects.create(texto="item 2")
+
+        response = self.client.get("/")
+
+        self.assertContains(response, "item 1")
+        self.assertContains(response, "item 2")
+
     def test_puede_guardar_un_request_POST(self):
         self.client.post("/", data={"item_text": "Un nuevo item de la lista"})
 
