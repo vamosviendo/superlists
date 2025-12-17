@@ -13,6 +13,7 @@ MAX_WAIT = 5
 class NewVisitorTest(LiveServerTestCase):
     def setUp(self):
         self.browser = webdriver.Firefox()
+        self.lsu = str(self.live_server_url)
 
     def tearDown(self):
         self.browser.quit()
@@ -33,7 +34,7 @@ class NewVisitorTest(LiveServerTestCase):
     def test_puede_empezar_una_lista_de_tareas(self):
         # Edith oyó sobre una nueva app de tareas pendientes online
         # Va a mirar su homepage
-        self.browser.get(self.live_server_url)
+        self.browser.get(self.lsu)
 
         # Observa que el título y el encabezado de la página mencionan listas de tareas
         self.assertIn("tareas pendientes", self.browser.title)
@@ -63,3 +64,44 @@ class NewVisitorTest(LiveServerTestCase):
         self.esperar_fila_en_tabla_de_lista("1. Comprar plumas de pavo real")
 
         # Satisfecha, se vuelve a la cama.
+
+    def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(self):
+        # Edith comienza una nueva lista de tareas pendientes
+        self.browser.get(self.live_server_url)
+        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        inputbox.send_keys("Comprar plumas de pavo real")
+        inputbox.send_keys(Keys.ENTER)
+        self.esperar_fila_en_tabla_de_lista("1. Comprar plumas de pavo real")
+
+        # Puede ver que su lista tiene una URL única
+        edith_list_url = self.browser.current_url
+        self.assertRegex(edith_list_url, "/lists/.+")
+
+        # Ahora un nuevo usuario, Francis, llega al sitio
+
+        ## Eliminamos todas las cookies del browser
+        ## como forma de simular una sesión de usuario totalmente nueva
+        self.browser.delete_all_cookies()
+
+        # Francis visita la página home. No hay señales de la lista de Edith
+        self.browser.get(self.lsu)
+        page_text = self.browser.find_element(By.TAG_NAME, "body").text
+        self.assertNotIn("Comprar plumas de pavo real", page_text)
+
+        # Francis inicia una nueva lista ingresando un nuevo item.
+        # Es menos interesante que Edith
+        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        inputbox.send_keys("Comprar leche")
+        self.esperar_fila_en_tabla_de_lista("1. Comprar leche")
+
+        # Francis tiene su propia url única
+        francis_list_url = self.browser.current_url
+        self.assertRegex(francis_list_url, "/lists/.+")
+        self.assertNotEqual(francis_list_url, edith_list_url)
+
+        # Una vez más, no hay huellas de la lista de Edith
+        page_text = self.browser.find_element(By.TAG_NAME, "body").text
+        self.assertNotIn("Comprar plumas de pavo real", page_text)
+        self.assertIn("Comprar leche", page_text)
+
+        # Satisfechos ambos vuelven a dormir
