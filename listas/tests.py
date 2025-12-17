@@ -4,7 +4,7 @@ from listas.models import Item
 
 
 class HomePageTest(TestCase):
-    def test_pagina_home_devuelve_html_correcto_2(self):
+    def test_pagina_home_usa_template_home(self):
         response = self.client.get("/")
         self.assertTemplateUsed(response, "home.html")
 
