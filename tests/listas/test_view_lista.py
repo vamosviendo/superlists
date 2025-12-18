@@ -19,6 +19,11 @@ def item2():
     return Item.objects.create(texto="Item 2")
 
 
+def test_usa_template_lista(client, url):
+    response = client.get(url)
+    asserts.assertTemplateUsed(response, "lista.html")
+
+
 def test_muestra_form_de_entrada(client, url):
     response = client.get(url)
     asserts.assertContains(response, '<form method="POST" action="/">')

@@ -102,6 +102,7 @@ def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(browser):
     # Es menos interesante que Edith
     inputbox = browser.find_element(By.ID, "id_new_item")
     inputbox.send_keys("Comprar leche")
+    inputbox.send_keys(Keys.ENTER)
     browser.esperar_fila_en_tabla_de_lista("1. Comprar leche")
 
     # Francis tiene su propia url única

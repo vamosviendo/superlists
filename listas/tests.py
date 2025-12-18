@@ -30,6 +30,10 @@ class HomePageTest(TestCase):
 
 
 class ListViewTest(TestCase):
+    def test_usa_template_lista(self):
+        response = self.client.get("/listas/la-unica-lista-del-mundo/")
+        self.assertTemplateUsed(response, "lista.html")
+
     def test_muestra_form_de_entrada(self):
         response = self.client.get("/listas/la-unica-lista-del-mundo/")
         self.assertContains(response, '<form method="POST" action="/">')

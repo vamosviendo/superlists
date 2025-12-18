@@ -11,10 +11,9 @@ def home_page(request):
         Item.objects.create(texto=request.POST["item_text"])
         return redirect("/listas/la-unica-lista-del-mundo/")
 
-    items = Item.objects.all()
-    return render(request, "home.html", {"items": items})
+    return render(request, "home.html")
 
 
 def view_lista(request):
     items = Item.objects.all()
-    return render(request, "home.html", {"items": items})
+    return render(request, "lista.html", {"items": items})

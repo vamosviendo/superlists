@@ -67,7 +67,7 @@ class NewVisitorTest(LiveServerTestCase):
 
     def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(self):
         # Edith comienza una nueva lista de tareas pendientes
-        self.browser.get(self.live_server_url)
+        self.browser.get(self.lsu)
         inputbox = self.browser.find_element(By.ID, "id_new_item")
         inputbox.send_keys("Comprar plumas de pavo real")
         inputbox.send_keys(Keys.ENTER)
@@ -92,6 +92,7 @@ class NewVisitorTest(LiveServerTestCase):
         # Es menos interesante que Edith
         inputbox = self.browser.find_element(By.ID, "id_new_item")
         inputbox.send_keys("Comprar leche")
+        inputbox.send_keys(Keys.ENTER)
         self.esperar_fila_en_tabla_de_lista("1. Comprar leche")
 
         # Francis tiene su propia url única
