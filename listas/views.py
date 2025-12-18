@@ -7,11 +7,12 @@ from listas.models import Item
 
 
 def home_page(request):
-    if request.method == "POST":
-        Item.objects.create(texto=request.POST["item_text"])
-        return redirect("/listas/la-unica-lista-del-mundo/")
-
     return render(request, "home.html")
+
+
+def nueva_lista(request):
+    Item.objects.create(texto=request.POST["item_text"])
+    return redirect("/listas/la-unica-lista-del-mundo/")
 
 
 def view_lista(request):

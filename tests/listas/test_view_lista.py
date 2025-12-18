@@ -26,7 +26,7 @@ def test_usa_template_lista(client, url):
 
 def test_muestra_form_de_entrada(client, url):
     response = client.get(url)
-    asserts.assertContains(response, '<form method="POST" action="/">')
+    asserts.assertContains(response, '<form method="POST" action="/listas/nueva">')
     asserts.assertContains(response, '<input name="item_text"')
 
 

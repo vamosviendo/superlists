@@ -10,23 +10,21 @@ class HomePageTest(TestCase):
 
     def test_muestra_form_de_entrada(self):
         response = self.client.get("/")
-        self.assertContains(response, '<form method="POST" action="/">')
+        self.assertContains(response, '<form method="POST" action="/listas/nueva">')
         self.assertContains(response, '<input name="item_text"')
 
+
+class NewListView(TestCase):
     def test_puede_guardar_un_request_POST(self):
-        self.client.post("/", data={"item_text": "Un nuevo item de la lista"})
+        self.client.post("/listas/nueva", data={"item_text": "Un nuevo item de la lista"})
 
         self.assertEqual(Item.objects.count(), 1)
-        new_item = Item.objects.first()
+        new_item = Item.objects.get()
         self.assertEqual(new_item.texto, "Un nuevo item de la lista")
 
     def test_redirige_despues_de_POST(self):
-        response = self.client.post("/", data={"item_text": "Un nuevo item de la lista"})
+        response = self.client.post("/listas/nueva", data={"item_text": "Un nuevo item de la lista"})
         self.assertRedirects(response, "/listas/la-unica-lista-del-mundo/")
-
-    def test_solo_salva_items_cuando_es_necesario(self):
-        self.client.get("/")
-        self.assertEqual(Item.objects.count(), 0)
 
 
 class ListViewTest(TestCase):
@@ -36,7 +34,7 @@ class ListViewTest(TestCase):
 
     def test_muestra_form_de_entrada(self):
         response = self.client.get("/listas/la-unica-lista-del-mundo/")
-        self.assertContains(response, '<form method="POST" action="/">')
+        self.assertContains(response, '<form method="POST" action="/listas/nueva">')
         self.assertContains(response, '<input name="item_text"')
 
     def test_muestra_todos_los_items_de_la_lista(self):
