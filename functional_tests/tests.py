@@ -75,7 +75,7 @@ class NewVisitorTest(LiveServerTestCase):
 
         # Puede ver que su lista tiene una URL única
         edith_list_url = self.browser.current_url
-        self.assertRegex(edith_list_url, "/lists/.+")
+        self.assertRegex(edith_list_url, "/listas/.+")
 
         # Ahora un nuevo usuario, Francis, llega al sitio
 
@@ -96,7 +96,7 @@ class NewVisitorTest(LiveServerTestCase):
 
         # Francis tiene su propia url única
         francis_list_url = self.browser.current_url
-        self.assertRegex(francis_list_url, "/lists/.+")
+        self.assertRegex(francis_list_url, "/listas/.+")
         self.assertNotEqual(francis_list_url, edith_list_url)
 
         # Una vez más, no hay huellas de la lista de Edith

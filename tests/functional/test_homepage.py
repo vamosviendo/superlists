@@ -85,7 +85,7 @@ def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(browser):
 
     # Puede ver que su lista tiene una URL única
     edith_list_url = browser.current_url
-    tc.assertRegex(edith_list_url, "/lists/.+")
+    tc.assertRegex(edith_list_url, "/listas/.+")
 
     # Ahora un nuevo usuario, Francis, llega al sitio
 
@@ -106,7 +106,7 @@ def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(browser):
 
     # Francis tiene su propia url única
     francis_list_url = browser.current_url
-    tc.assertRegex(francis_list_url, "/lists/.+")
+    tc.assertRegex(francis_list_url, "/listas/.+")
     assert francis_list_url != edith_list_url
 
     # Una vez más, no hay huellas de la lista de Edith

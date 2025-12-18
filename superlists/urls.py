@@ -16,8 +16,9 @@ Including another URLconf
 """
 from django.urls import path
 
-from listas.views import home_page
+from listas import views
 
 urlpatterns = [
-    path("", home_page, name="home"),
+    path("", views.home_page, name="home"),
+    path("listas/la-unica-lista-del-mundo/", views.view_lista, name="view_lista"),
 ]
