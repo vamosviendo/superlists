@@ -1,7 +1,7 @@
 import pytest
 from pytest_django import asserts
 
-from listas.models import Item
+from listas.models import Item, Lista
 
 
 @pytest.fixture
@@ -10,13 +10,18 @@ def url():
 
 
 @pytest.fixture
-def item1():
-    return Item.objects.create(texto="Item 1")
+def milista():
+    return Lista.objects.create()
 
 
 @pytest.fixture
-def item2():
-    return Item.objects.create(texto="Item 2")
+def item1(milista):
+    return Item.objects.create(texto="Item 1", lista=milista)
+
+
+@pytest.fixture
+def item2(milista):
+    return Item.objects.create(texto="Item 2", lista=milista)
 
 
 def test_usa_template_lista(client, url):

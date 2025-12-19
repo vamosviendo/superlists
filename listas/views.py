@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 
-from listas.models import Item
+from listas.models import Item, Lista
 
 
 # Create your views here.
@@ -11,7 +11,8 @@ def home_page(request):
 
 
 def nueva_lista(request):
-    Item.objects.create(texto=request.POST["item_text"])
+    nulist = Lista.objects.create()
+    Item.objects.create(texto=request.POST["item_text"], lista=nulist)
     return redirect("/listas/la-unica-lista-del-mundo/")
 
 
