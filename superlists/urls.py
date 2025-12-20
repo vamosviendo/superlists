@@ -21,5 +21,6 @@ from listas import views
 urlpatterns = [
     path("", views.home_page, name="home"),
     path("listas/nueva", views.nueva_lista, name="nueva_lista"),
-    path("listas/la-unica-lista-del-mundo/", views.view_lista, name="view_lista"),
+    path("listas/<int:lista_id>/", views.view_lista, name="view_lista"),
+    path("listas/<int:lista_id>/add_item", views.add_item, name="add_item"),
 ]

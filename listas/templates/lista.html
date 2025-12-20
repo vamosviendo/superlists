@@ -4,12 +4,12 @@
   </head>
   <body>
     <h1>Su lista de tareas pendientes</h1>
-    <form method="POST" action="/listas/nueva">
+    <form method="POST" action="/listas/{{ lista.id }}/add_item">
       <input name="item_text" id="id_new_item" placeholder="Ingrese una tarea pendiente" />
       {% csrf_token %}
     </form>
     <table id="id_list_table">
-      {% for item in items %}
+      {% for item in lista.item_set.all %}
         <tr><td>{{ forloop.counter }}. {{ item.texto }}</td></tr>
       {% endfor %}
     </table>

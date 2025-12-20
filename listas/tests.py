@@ -14,7 +14,7 @@ class HomePageTest(TestCase):
         self.assertContains(response, '<input name="item_text"')
 
 
-class NewListView(TestCase):
+class NewListViewTest(TestCase):
     def test_puede_guardar_un_request_POST(self):
         self.client.post("/listas/nueva", data={"item_text": "Un nuevo item de la lista"})
 
@@ -24,31 +24,64 @@ class NewListView(TestCase):
 
     def test_redirige_despues_de_POST(self):
         response = self.client.post("/listas/nueva", data={"item_text": "Un nuevo item de la lista"})
-        self.assertRedirects(response, "/listas/la-unica-lista-del-mundo/")
+        lista_nueva = Lista.objects.get()
+        self.assertRedirects(response, f"/listas/{lista_nueva.id}/")
+
+
+class NewItemViewTest(TestCase):
+    def test_puede_guardar_un_request_POST_en_una_lista_existente(self):
+        otra_lista = Lista.objects.create()
+        lista_correcta = Lista.objects.create()
+
+        self.client.post(
+            f"/listas/{lista_correcta.id}/add_item",
+            data={"item_text": "Un nuevo item para una lista existente"},
+        )
+
+        self.assertEqual(Item.objects.count(), 1)
+        nuevo_item = Item.objects.get()
+        self.assertEqual(nuevo_item.texto, "Un nuevo item para una lista existente")
+        self.assertEqual(nuevo_item.lista, lista_correcta)
+
+    def test_redirige_a_vista_de_lista(self):
+        otra_lista = Lista.objects.create()
+        lista_correcta = Lista.objects.create()
+
+        response = self.client.post(
+            f"/listas/{lista_correcta.id}/add_item",
+            data={"item_text": "Un nuevo item para una lista existente"},
+        )
+
+        self.assertRedirects(response, f"/listas/{lista_correcta.id}/")
 
 
 class ListViewTest(TestCase):
     def test_usa_template_lista(self):
-        response = self.client.get("/listas/la-unica-lista-del-mundo/")
+        milista = Lista.objects.create()
+        response = self.client.get(f"/listas/{milista.id}/")
         self.assertTemplateUsed(response, "lista.html")
 
     def test_muestra_form_de_entrada(self):
-        response = self.client.get("/listas/la-unica-lista-del-mundo/")
-        self.assertContains(response, '<form method="POST" action="/listas/nueva">')
+        milista = Lista.objects.create()
+        response = self.client.get(f"/listas/{milista.id}/")
+        self.assertContains(response, f'<form method="POST" action="/listas/{milista.id}/add_item">')
         self.assertContains(response, '<input name="item_text"')
 
-    def test_muestra_todos_los_items_de_la_lista(self):
-        milista = Lista.objects.create()
-        Item.objects.create(texto="item 1", lista=milista)
-        Item.objects.create(texto="item 2", lista=milista)
+    def test_muestra_solo_los_items_de_la_lista(self):
+        lista_correcta = Lista.objects.create()
+        Item.objects.create(texto="item 1", lista=lista_correcta)
+        Item.objects.create(texto="item 2", lista=lista_correcta)
+        otra_lista = Lista.objects.create()
+        Item.objects.create(texto="Item de otra lista", lista=otra_lista)
 
-        response = self.client.get("/listas/la-unica-lista-del-mundo/")
+        response = self.client.get(f"/listas/{lista_correcta.id}/")
 
         self.assertContains(response, "item 1")
         self.assertContains(response, "item 2")
+        self.assertNotContains(response, "Item de otra lista")
 
 
-class ListAndItemItemModelTest(TestCase):
+class ListAndItemModelTest(TestCase):
     def test_guarda_y_recupera_items(self):
         milista = Lista()
         milista.save()

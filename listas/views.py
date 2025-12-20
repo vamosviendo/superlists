@@ -13,9 +13,15 @@ def home_page(request):
 def nueva_lista(request):
     nulist = Lista.objects.create()
     Item.objects.create(texto=request.POST["item_text"], lista=nulist)
-    return redirect("/listas/la-unica-lista-del-mundo/")
+    return redirect(f"/listas/{nulist.id}/")
 
 
-def view_lista(request):
-    items = Item.objects.all()
-    return render(request, "lista.html", {"items": items})
+def view_lista(request, lista_id):
+    nuestra_lista = Lista.objects.get(id=lista_id)
+    return render(request, "lista.html", {"lista": nuestra_lista})
+
+
+def add_item(request, lista_id):
+    nuestra_lista = Lista.objects.get(id=lista_id)
+    Item.objects.create(texto=request.POST["item_text"], lista=nuestra_lista)
+    return redirect(f"/listas/{nuestra_lista.id}/")
