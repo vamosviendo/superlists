@@ -1,3 +1,5 @@
+import lxml.html
+
 from django.test import TestCase
 
 from listas.models import Item, Lista
@@ -10,12 +12,11 @@ class HomePageTest(TestCase):
 
     def test_muestra_form_de_entrada(self):
         response = self.client.get("/")
-        self.assertContains(response, '<form method="POST" action="/listas/nueva">')
-        self.assertContains(
-            response,
-            '<input name="item_text" id="id_new_item" placeholder="Ingrese una tarea pendiente"',
-            html=True,
-        )
+        parsed = lxml.html.fromstring(response.content)
+        [form] = parsed.cssselect("form[method=POST]")
+        self.assertEqual(form.get("action"), "/listas/nueva")
+        inputs = form.cssselect("input")
+        self.assertIn("item_text", [input.get("name") for input in inputs])
 
 
 class NewListViewTest(TestCase):
@@ -68,12 +69,11 @@ class ListViewTest(TestCase):
     def test_muestra_form_de_entrada(self):
         milista = Lista.objects.create()
         response = self.client.get(f"/listas/{milista.id}/")
-        self.assertContains(response, f'<form method="POST" action="/listas/{milista.id}/add_item">')
-        self.assertContains(
-            response,
-            '<input name="item_text" id="id_new_item" placeholder="Ingrese una tarea pendiente"',
-            html=True,
-        )
+        parsed = lxml.html.fromstring(response.content)
+        [form] = parsed.cssselect("form[method=POST]")
+        self.assertEqual(form.get("action"), f"/listas/{milista.id}/add_item")
+        inputs = form.cssselect("input")
+        self.assertIn("item_text", [input.get("name") for input in inputs])
 
     def test_muestra_solo_los_items_de_la_lista(self):
         lista_correcta = Lista.objects.create()

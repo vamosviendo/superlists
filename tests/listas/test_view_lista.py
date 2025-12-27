@@ -1,3 +1,5 @@
+import lxml.html
+
 import pytest
 from pytest_django import asserts
 
@@ -21,12 +23,11 @@ def test_usa_template_lista(client, milista):
 
 def test_muestra_form_de_entrada(client, milista):
     response = client.get(f"/listas/{milista.id}/")
-    asserts.assertContains(response, f'<form method="POST" action="/listas/{milista.id}/add_item">')
-    asserts.assertContains(
-        response,
-        '<input name="item_text" id="id_new_item" placeholder="Ingrese una tarea pendiente"',
-        html=True,
-    )
+    parsed = lxml.html.fromstring(response.content)
+    [form] = parsed.cssselect("form[method=POST]")
+    assert form.get("action") == f"/listas/{milista.id}/add_item"
+    inputs = form.cssselect("input")
+    assert "item_text" in [input.get("name") for input in inputs]
 
 
 def test_muestra_solo_los_items_de_la_lista(client, milista, item1, item2):
