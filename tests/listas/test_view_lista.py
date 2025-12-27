@@ -22,7 +22,11 @@ def test_usa_template_lista(client, milista):
 def test_muestra_form_de_entrada(client, milista):
     response = client.get(f"/listas/{milista.id}/")
     asserts.assertContains(response, f'<form method="POST" action="/listas/{milista.id}/add_item">')
-    asserts.assertContains(response, '<input name="item_text"')
+    asserts.assertContains(
+        response,
+        '<input name="item_text" id="id_new_item" placeholder="Ingrese una tarea pendiente"',
+        html=True,
+    )
 
 
 def test_muestra_solo_los_items_de_la_lista(client, milista, item1, item2):

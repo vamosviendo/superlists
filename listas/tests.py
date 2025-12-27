@@ -11,7 +11,11 @@ class HomePageTest(TestCase):
     def test_muestra_form_de_entrada(self):
         response = self.client.get("/")
         self.assertContains(response, '<form method="POST" action="/listas/nueva">')
-        self.assertContains(response, '<input name="item_text"')
+        self.assertContains(
+            response,
+            '<input name="item_text" id="id_new_item" placeholder="Ingrese una tarea pendiente"',
+            html=True,
+        )
 
 
 class NewListViewTest(TestCase):
@@ -65,7 +69,11 @@ class ListViewTest(TestCase):
         milista = Lista.objects.create()
         response = self.client.get(f"/listas/{milista.id}/")
         self.assertContains(response, f'<form method="POST" action="/listas/{milista.id}/add_item">')
-        self.assertContains(response, '<input name="item_text"')
+        self.assertContains(
+            response,
+            '<input name="item_text" id="id_new_item" placeholder="Ingrese una tarea pendiente"',
+            html=True,
+        )
 
     def test_muestra_solo_los_items_de_la_lista(self):
         lista_correcta = Lista.objects.create()

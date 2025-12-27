@@ -5,7 +5,7 @@
 {% block form_action %}/listas/{{ lista.id }}/add_item{% endblock %}
 
 {% block table %}
-<table id="id_list_table">
+<table class="table" id="id_list_table">
   {% for item in lista.item_set.all %}
     <tr><td>{{ forloop.counter }}. {{ item.texto }}</td></tr>
   {% endfor %}
