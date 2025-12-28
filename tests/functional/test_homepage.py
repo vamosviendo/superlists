@@ -1,3 +1,4 @@
+import os
 import time
 from unittest import TestCase
 
@@ -12,9 +13,9 @@ MAX_WAIT = 5
 
 
 class MiFirefox(webdriver.Firefox):
-    def __init__(self, live_server, *args, **kwargs):
+    def __init__(self, base_url, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.base_url = live_server.url
+        self.base_url = base_url
 
     def esperar_fila_en_tabla_de_lista(self, texto):
         start_time = time.time()
@@ -31,8 +32,15 @@ class MiFirefox(webdriver.Firefox):
 
 
 @pytest.fixture(scope="session")
-def browser(live_server):
-    driver = MiFirefox(live_server)
+def live_server_url(live_server):
+    if test_server := os.environ.get("TEST_SERVER"):
+        return "http://" + test_server
+    return live_server.url
+
+
+@pytest.fixture(scope="session")
+def browser(live_server_url):
+    driver = MiFirefox(live_server_url)
     # driver.delete_all_cookies()
     yield driver
     driver.close()
