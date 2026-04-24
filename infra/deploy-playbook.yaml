@@ -80,7 +80,7 @@
         env:
           DJANGO_DEBUG_FALSE: "1"
           DJANGO_SECRET_KEY: "{{ secret_key.content | b64decode }}"
-          DJANGO_ALLOWED_HOST: "{{ inventory_hostname }}"
+          DJANGO_ALLOWED_HOST: "{{ inventory_hostname }},www.{{ inventory_hostname }}"
           DJANGO_DB_PATH: "/home/vv/db.sqlite3"
         mounts:
           - type: bind
@@ -92,4 +92,4 @@
       community.docker.docker_container_exec:
         container: superlists
         command: ./manage.py migrate
-        
+
