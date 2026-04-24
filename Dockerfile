@@ -14,7 +14,7 @@ RUN python manage.py collectstatic --noinput
 
 ENV DJANGO_DEBUG_FALSE=1
 
-RUN adduser --uid 1234 nonroot
-USER nonroot
+RUN adduser --uid 1234 vv
+USER vv
 
 CMD ["gunicorn", "--bind", ":8888", "superlists.wsgi:application"]
