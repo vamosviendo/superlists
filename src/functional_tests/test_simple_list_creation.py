@@ -1,38 +1,12 @@
-import os
-import time
+from unittest import skip
 
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-
-from selenium import webdriver
-from selenium.common.exceptions import WebDriverException
 from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
-MAX_WAIT = 5
+from functional_tests.base import FunctionalTest
 
 
-class NewVisitorTest(StaticLiveServerTestCase):
-    def setUp(self):
-        self.browser = webdriver.Firefox()
-        if test_server := os.environ.get("TEST_SERVER"):
-            self.live_server_url = "http://" + test_server
-        self.lsu = str(self.live_server_url)
-
-    def tearDown(self):
-        self.browser.quit()
-
-    def esperar_fila_en_tabla_de_lista(self, texto):
-        start_time = time.time()
-        while True:
-            try:
-                table = self.browser.find_element(By.ID, "id_list_table")
-                rows = table.find_elements(By.TAG_NAME, "tr")
-                self.assertIn(texto, [row.text for row in rows])
-                return
-            except (AssertionError, WebDriverException):
-                if time.time() - start_time > MAX_WAIT:
-                    raise
-                time.sleep(0.5)
+class NewVisitorTest(FunctionalTest):
 
     def test_puede_empezar_una_lista_de_tareas(self):
         # Edith oyó sobre una nueva app de tareas pendientes online
@@ -110,6 +84,8 @@ class NewVisitorTest(StaticLiveServerTestCase):
 
         # Satisfechos ambos vuelven a dormir
 
+
+class LayoutAndStylingTest(FunctionalTest):
     def test_disenio_y_estilo(self):
         # Edith va a la página principal
         self.browser.get(self.lsu)
@@ -133,3 +109,22 @@ class NewVisitorTest(StaticLiveServerTestCase):
             512,
             delta=30,
         )
+
+
+class ItemValidationTest(FunctionalTest):
+    @skip
+    def test_no_pueden_agregarse_items_vacios_a_la_lista(self):
+        # Edith goes to the home page and accidentally tries to submit
+        # an empty list item. She hits Enter on the empty input box
+
+        # The home page refreshes, and there is an error message saying
+        # that list items cannot be blank
+
+        # She tries again with some text for the item, which now works
+
+        # Perversely, she now decides to submit a second blank list item
+
+        # She receives a similar warning on the list page
+
+        # And she can correct it by filling some text in
+        self.fail("write me!")
