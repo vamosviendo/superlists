@@ -1,12 +1,10 @@
 import os
 import time
-from unittest import skip
 
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 
 from selenium import webdriver
 from selenium.common.exceptions import WebDriverException
-from selenium.webdriver import Keys
 from selenium.webdriver.common.by import By
 
 MAX_WAIT = 5
@@ -21,6 +19,16 @@ class FunctionalTest(StaticLiveServerTestCase):
 
     def tearDown(self):
         self.browser.quit()
+
+    def wait_for(self, fn):
+        start_time = time.time()
+        while True:
+            try:
+                return fn()
+            except (AssertionError, WebDriverException):
+                if time.time() - start_time > MAX_WAIT:
+                    raise
+                time.sleep(0.5)
 
     def esperar_fila_en_tabla_de_lista(self, texto):
         start_time = time.time()
