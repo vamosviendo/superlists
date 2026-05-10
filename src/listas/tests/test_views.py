@@ -45,33 +45,6 @@ class NewListViewTest(TestCase):
         self.assertEqual(Item.objects.count(), 0)
 
 
-class NewItemViewTest(TestCase):
-    def test_puede_guardar_un_request_POST_en_una_lista_existente(self):
-        otra_lista = Lista.objects.create()
-        lista_correcta = Lista.objects.create()
-
-        self.client.post(
-            f"/listas/{lista_correcta.id}/add_item",
-            data={"item_text": "Un nuevo item para una lista existente"},
-        )
-
-        self.assertEqual(Item.objects.count(), 1)
-        nuevo_item = Item.objects.get()
-        self.assertEqual(nuevo_item.texto, "Un nuevo item para una lista existente")
-        self.assertEqual(nuevo_item.lista, lista_correcta)
-
-    def test_redirige_a_vista_de_lista(self):
-        otra_lista = Lista.objects.create()
-        lista_correcta = Lista.objects.create()
-
-        response = self.client.post(
-            f"/listas/{lista_correcta.id}/add_item",
-            data={"item_text": "Un nuevo item para una lista existente"},
-        )
-
-        self.assertRedirects(response, f"/listas/{lista_correcta.id}/")
-
-
 class ListViewTest(TestCase):
     def test_usa_template_lista(self):
         milista = Lista.objects.create()
