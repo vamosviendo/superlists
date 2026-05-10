@@ -28,10 +28,9 @@ def nueva_lista(request):
 
 def view_lista(request, lista_id):
     nuestra_lista = Lista.objects.get(id=lista_id)
+
+    if request.method == "POST":
+        Item.objects.create(texto=request.POST["item_text"], lista=nuestra_lista)
+        return redirect(f"/listas/{nuestra_lista.id}/")
+
     return render(request, "lista.html", {"lista": nuestra_lista})
-
-
-def add_item(request, lista_id):
-    nuestra_lista = Lista.objects.get(id=lista_id)
-    Item.objects.create(texto=request.POST["item_text"], lista=nuestra_lista)
-    return redirect(f"/listas/{nuestra_lista.id}/")

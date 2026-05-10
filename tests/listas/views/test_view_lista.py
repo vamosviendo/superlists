@@ -25,7 +25,7 @@ def test_muestra_form_de_entrada(client, milista):
     response = client.get(f"/listas/{milista.id}/")
     parsed = lxml.html.fromstring(response.content)
     [form] = parsed.cssselect("form[method=POST]")
-    assert form.get("action") == f"/listas/{milista.id}/add_item"
+    assert form.get("action") == f"/listas/{milista.id}/"
     inputs = form.cssselect("input")
     assert "item_text" in [input.get("name") for input in inputs]
 
@@ -39,3 +39,27 @@ def test_muestra_solo_los_items_de_la_lista(client, milista, item1, item2):
     asserts.assertContains(response, item1.texto)
     asserts.assertContains(response, item2.texto)
     asserts.assertNotContains(response, "Item de otra lista")
+
+
+def test_puede_guardar_un_POST_request_a_una_lista_existente(client, milista):
+    lista_correcta = Lista.objects.create()
+    client.post(
+        f"/listas/{lista_correcta.id}/",
+        data={"item_text": "Un nuevo item para una lista existente"}
+    )
+
+    assert Item.objects.count() == 1
+    nuevo_item = Item.objects.get()
+    assert nuevo_item.texto == "Un nuevo item para una lista existente"
+    assert nuevo_item.lista == lista_correcta
+
+
+def test_POST_redirige_a_view_de_lista(client, milista):
+    lista_correcta = Lista.objects.create()
+
+    response = client.post(
+        f"/listas/{lista_correcta.id}/",
+        data={"item_text": "Un nuevo item para una lista existente"}
+    )
+
+    asserts.assertRedirects(response, f"/listas/{lista_correcta.id}/")
