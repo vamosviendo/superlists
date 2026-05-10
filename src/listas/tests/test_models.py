@@ -1,3 +1,6 @@
+from django.core.exceptions import ValidationError
+from django.db.utils import IntegrityError
+
 from django.test import TestCase
 
 from listas.models import Item, Lista
@@ -30,3 +33,15 @@ class ListAndItemModelTest(TestCase):
         self.assertEqual(primer_item_guardado.lista, milista)
         self.assertEqual(segundo_item_guardado.texto, "Item segundo")
         self.assertEqual(segundo_item_guardado.lista, milista)
+
+    def test_no_puede_guardar_items_nulos(self):
+        milista = Lista.objects.create()
+        item = Item(lista=milista, texto=None)
+        with self.assertRaises(IntegrityError):
+            item.save()
+
+    def test_no_puede_guardar_items_vacios(self):
+        milista = Lista.objects.create()
+        item = Item(lista=milista, texto="")
+        with self.assertRaises(ValidationError):
+            item.full_clean()

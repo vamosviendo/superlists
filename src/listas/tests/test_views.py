@@ -32,6 +32,18 @@ class NewListViewTest(TestCase):
         lista_nueva = Lista.objects.get()
         self.assertRedirects(response, f"/listas/{lista_nueva.id}/")
 
+    def test_errores_de_validacion_son_devueltos_a_template_home(self):
+        response = self.client.post("/listas/nueva", data={"item_text": ""})
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "home.html")
+        expected_error = "No se admiten items vacíos en la lista"
+        self.assertContains(response, expected_error)
+
+    def test_items_invalidos_no_se_guardan(self):
+        self.client.post("/listas/nueva", data={"item_text": ""})
+        self.assertEqual(Lista.objects.count(), 0)
+        self.assertEqual(Item.objects.count(), 0)
+
 
 class NewItemViewTest(TestCase):
     def test_puede_guardar_un_request_POST_en_una_lista_existente(self):

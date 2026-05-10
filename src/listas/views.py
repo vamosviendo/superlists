@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect
 
 from listas.models import Item, Lista
@@ -12,7 +13,16 @@ def home_page(request):
 
 def nueva_lista(request):
     nulist = Lista.objects.create()
-    Item.objects.create(texto=request.POST["item_text"], lista=nulist)
+    item = Item.objects.create(texto=request.POST["item_text"], lista=nulist)
+
+    try:
+        item.full_clean()
+        item.save()
+    except ValidationError:
+        nulist.delete()
+        error = "No se admiten items vacíos en la lista"
+        return render(request, "home.html", {"error": error})
+
     return redirect(f"/listas/{nulist.id}/")
 
 

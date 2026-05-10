@@ -1,3 +1,8 @@
+from django.core.exceptions import ValidationError
+from django.db.utils import IntegrityError
+
+import pytest
+
 from listas.models import Item, Lista
 
 
@@ -28,3 +33,16 @@ def test_guarda_y_recupera_items():
     assert segundo_item_guardado.texto == "Item segundo"
     assert segundo_item_guardado.lista == milista
 
+
+def test_no_puede_guardar_items_nulos():
+    milista = Lista.objects.create()
+    item = Item(lista=milista, texto=None)
+    with pytest.raises(IntegrityError):
+        item.save()
+
+
+def test_no_puede_guardar_items_vacios():
+    milista = Lista.objects.create()
+    item = Item(lista=milista, texto="")
+    with pytest.raises(ValidationError):
+        item.full_clean()

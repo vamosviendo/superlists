@@ -14,12 +14,16 @@
 
           <form method="POST" action="{% block form_action %}{% endblock %}">
             <input
-                class="form-control form-control-lg"
+                class="form-control form-control-lg {% if error %}is-invalid{% endif %}""
                 name="item_text"
                 id="id_new_item"
                 placeholder="Ingrese una tarea pendiente"
             />
             {% csrf_token %}
+            {% if error %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endif %}
+            <button class="btn btn-primary btn-lg mt-3" type="submit">Agregar</button>
           </form>
         </div>
       </div>
