@@ -124,3 +124,14 @@ class ListViewTest(TestCase):
         )
 
         self.assertRedirects(response, f"/listas/{lista_correcta.id}")
+
+    def test_errores_de_validacion_llegan_a_pagina_de_listas(self):
+        lista_ = Lista.objects.create()
+        response = self.client.post(
+            f"/listas/{lista_.id}/",
+            data={"item_text": ""},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "lista.html")
+        expected_error = "No se admiten items vacíos en la lista"
+        self.assertContains(response, expected_error)

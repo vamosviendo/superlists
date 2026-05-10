@@ -28,9 +28,19 @@ def nueva_lista(request):
 
 def view_lista(request, lista_id):
     nuestra_lista = Lista.objects.get(id=lista_id)
+    error = None
 
     if request.method == "POST":
-        Item.objects.create(texto=request.POST["item_text"], lista=nuestra_lista)
-        return redirect(f"/listas/{nuestra_lista.id}/")
+        try:
+            item = Item(texto=request.POST["item_text"], lista=nuestra_lista)
+            item.full_clean()
+            item.save()
+            return redirect(f"/listas/{nuestra_lista.id}/")
+        except ValidationError:
+            error = "No se admiten items vacíos en la lista"
 
-    return render(request, "lista.html", {"lista": nuestra_lista})
+    return render(
+        request,
+        "lista.html",
+        {"lista": nuestra_lista, "error": error}
+    )

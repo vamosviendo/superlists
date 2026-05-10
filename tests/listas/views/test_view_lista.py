@@ -63,3 +63,14 @@ def test_POST_redirige_a_view_de_lista(client, milista):
     )
 
     asserts.assertRedirects(response, f"/listas/{lista_correcta.id}/")
+
+
+def test_errores_de_validacion_llegan_a_pagina_de_lista(client, milista):
+    response = client.post(
+        f"/listas/{milista.id}/",
+        data={"item_text": ""},
+    )
+    assert response.status_code == 200
+    asserts.assertTemplateUsed(response, "lista.html")
+    expected_error = "No se admiten items vacíos en la lista"
+    asserts.assertContains(response, expected_error)
