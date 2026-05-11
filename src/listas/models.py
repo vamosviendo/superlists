@@ -1,9 +1,12 @@
 from django.db import models
+from django.urls import reverse
+
 
 # Create your models here.
 class Lista(models.Model):
-    pass
 
+    def get_absolute_url(self):
+        return reverse("view_lista", args=[self.id])
 
 class Item(models.Model):
     texto = models.TextField(default="")

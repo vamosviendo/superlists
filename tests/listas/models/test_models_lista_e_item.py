@@ -34,15 +34,17 @@ def test_guarda_y_recupera_items():
     assert segundo_item_guardado.lista == milista
 
 
-def test_no_puede_guardar_items_nulos():
-    milista = Lista.objects.create()
+def test_no_puede_guardar_items_nulos(milista):
     item = Item(lista=milista, texto=None)
     with pytest.raises(IntegrityError):
         item.save()
 
 
-def test_no_puede_guardar_items_vacios():
-    milista = Lista.objects.create()
+def test_no_puede_guardar_items_vacios(milista):
     item = Item(lista=milista, texto="")
     with pytest.raises(ValidationError):
         item.full_clean()
+
+
+def test_get_absolute_url(milista):
+    assert milista.get_absolute_url() == f"/listas/{milista.id}/"

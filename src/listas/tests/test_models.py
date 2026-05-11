@@ -45,3 +45,7 @@ class ListAndItemModelTest(TestCase):
         item = Item(lista=milista, texto="")
         with self.assertRaises(ValidationError):
             item.full_clean()
+
+    def test_get_absolute_url(self):
+        milista = Lista.objects.create()
+        self.assertEqual(milista.get_absolute_url(), f"/listas/{milista.id}/")

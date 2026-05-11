@@ -23,7 +23,7 @@ def nueva_lista(request):
         error = "No se admiten items vacíos en la lista"
         return render(request, "home.html", {"error": error})
 
-    return redirect(f"/listas/{nulist.id}/")
+    return redirect(nulist)
 
 
 def view_lista(request, lista_id):
@@ -35,7 +35,7 @@ def view_lista(request, lista_id):
             item = Item(texto=request.POST["item_text"], lista=nuestra_lista)
             item.full_clean()
             item.save()
-            return redirect(f"/listas/{nuestra_lista.id}/")
+            return redirect(nuestra_lista)
         except ValidationError:
             error = "No se admiten items vacíos en la lista"
 
