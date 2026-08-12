@@ -1,0 +1,16 @@
+from listas.forms import ItemForm, EMPTY_ITEM_ERROR
+
+
+def test_form_item_input_has_placeholder_and_css_classes():
+    form = ItemForm()
+
+    rendered = form.as_p()
+
+    assert 'placeholder="Ingrese una tarea"' in rendered
+    assert 'class="form-control form-control-lg"' in rendered
+
+
+def test_form_validation_for_blank_items():
+    form = ItemForm(data={"texto": ""})
+    assert not form.is_valid()
+    assert form.errors["texto"] == [EMPTY_ITEM_ERROR]
