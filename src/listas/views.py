@@ -15,7 +15,7 @@ def home_page(request):
 
 def nueva_lista(request):
     nulist = Lista.objects.create()
-    item = Item.objects.create(texto=request.POST["item_text"], lista=nulist)
+    item = Item.objects.create(texto=request.POST["texto"], lista=nulist)
 
     try:
         item.full_clean()
@@ -34,7 +34,7 @@ def view_lista(request, lista_id):
 
     if request.method == "POST":
         try:
-            item = Item(texto=request.POST["item_text"], lista=nuestra_lista)
+            item = Item(texto=request.POST["texto"], lista=nuestra_lista)
             item.full_clean()
             item.save()
             return redirect(nuestra_lista)

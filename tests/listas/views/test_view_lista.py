@@ -27,7 +27,7 @@ def test_muestra_form_de_entrada(client, milista):
     [form] = parsed.cssselect("form[method=POST]")
     assert form.get("action") == f"/listas/{milista.id}/"
     inputs = form.cssselect("input")
-    assert "item_text" in [input.get("name") for input in inputs]
+    assert "texto" in [input.get("name") for input in inputs]
 
 
 def test_muestra_solo_los_items_de_la_lista(client, milista, item1, item2):
@@ -45,7 +45,7 @@ def test_puede_guardar_un_POST_request_a_una_lista_existente(client, milista):
     lista_correcta = Lista.objects.create()
     client.post(
         f"/listas/{lista_correcta.id}/",
-        data={"item_text": "Un nuevo item para una lista existente"}
+        data={"texto": "Un nuevo item para una lista existente"}
     )
 
     assert Item.objects.count() == 1
@@ -59,7 +59,7 @@ def test_POST_redirige_a_view_de_lista(client, milista):
 
     response = client.post(
         f"/listas/{lista_correcta.id}/",
-        data={"item_text": "Un nuevo item para una lista existente"}
+        data={"texto": "Un nuevo item para una lista existente"}
     )
 
     asserts.assertRedirects(response, f"/listas/{lista_correcta.id}/")
@@ -68,7 +68,7 @@ def test_POST_redirige_a_view_de_lista(client, milista):
 def test_errores_de_validacion_llegan_a_pagina_de_lista(client, milista):
     response = client.post(
         f"/listas/{milista.id}/",
-        data={"item_text": ""},
+        data={"texto": ""},
     )
     assert response.status_code == 200
     asserts.assertTemplateUsed(response, "lista.html")

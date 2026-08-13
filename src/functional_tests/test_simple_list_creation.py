@@ -19,7 +19,7 @@ class NewVisitorTest(FunctionalTest):
         self.assertIn("tareas pendientes", header_text)
 
         # Se la invita a cargar una tarea inmediatamente
-        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        inputbox = self.get_item_input_box()
         self.assertEqual(inputbox.get_attribute("placeholder"), "Ingrese una tarea pendiente")
 
         # Tipea "Comprar plumas de pavo real" en una caja de texto
@@ -32,7 +32,7 @@ class NewVisitorTest(FunctionalTest):
 
         # Todavía hay una caja de texto invitándola a agregar otro item.
         # Ingresa "Usar plumas de pavo real para hacer una mosca"
-        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        inputbox = self.get_item_input_box()
         inputbox.send_keys("Usar plumas de pavo real para hacer una mosca")
         inputbox.send_keys(Keys.ENTER)
 
@@ -45,7 +45,7 @@ class NewVisitorTest(FunctionalTest):
     def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(self):
         # Edith comienza una nueva lista de tareas pendientes
         self.browser.get(self.lsu)
-        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        inputbox = self.get_item_input_box()
         inputbox.send_keys("Comprar plumas de pavo real")
         inputbox.send_keys(Keys.ENTER)
         self.esperar_fila_en_tabla_de_lista("1. Comprar plumas de pavo real")
@@ -67,7 +67,7 @@ class NewVisitorTest(FunctionalTest):
 
         # Francis inicia una nueva lista ingresando un nuevo item.
         # Es menos interesante que Edith
-        inputbox = self.browser.find_element(By.ID, "id_new_item")
+        inputbox = self.get_item_input_box()
         inputbox.send_keys("Comprar leche")
         inputbox.send_keys(Keys.ENTER)
         self.esperar_fila_en_tabla_de_lista("1. Comprar leche")
@@ -83,32 +83,6 @@ class NewVisitorTest(FunctionalTest):
         self.assertIn("Comprar leche", page_text)
 
         # Satisfechos ambos vuelven a dormir
-
-
-class LayoutAndStylingTest(FunctionalTest):
-    def test_disenio_y_estilo(self):
-        # Edith va a la página principal
-        self.browser.get(self.lsu)
-
-        # La ventana de su browser está configurada a un tamaño muy específico
-        self.browser.set_window_size(1024, 768)
-
-        # Puede ver que la caja de entrada está bien centrada
-        inputbox = self.browser.find_element(By.ID, "id_new_item")
-        self.assertAlmostEqual(
-            inputbox.location["x"] + inputbox.size["width"] / 2,
-            512,
-            delta=30,
-        )
-        inputbox.send_keys("testing")
-        inputbox.send_keys(Keys.ENTER)
-        self.esperar_fila_en_tabla_de_lista("1. testing")
-        inputbox = self.browser.find_element(By.ID, "id_new_item")
-        self.assertAlmostEqual(
-            inputbox.location["x"] + inputbox.size["width"] / 2,
-            512,
-            delta=30,
-        )
 
 
 class ItemValidationTest(FunctionalTest):

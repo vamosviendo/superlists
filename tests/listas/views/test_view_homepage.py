@@ -14,4 +14,4 @@ def test_muestra_form_de_entrada(client):
     [form] = parsed.cssselect("form[method=POST]")
     assert form.get("action") == "/listas/nueva"
     inputs = form.cssselect("input")
-    assert "item_text" in [input.get("name") for input in inputs]
+    assert "texto" in [input.get("name") for input in inputs]

@@ -15,7 +15,7 @@ def test_puede_empezar_una_lista_de_tareas(browser):
     assert "tareas pendientes" in header_text
 
     # Se la invita a cargar una tarea inmediatamente
-    inputbox = browser.find_element(By.ID, "id_new_item")
+    inputbox = browser.get_item_input_box()
     assert inputbox.get_attribute("placeholder") == "Ingrese una tarea pendiente"
 
     # Tipea "Comprar plumas de pavo real" en una caja de texto
@@ -28,7 +28,7 @@ def test_puede_empezar_una_lista_de_tareas(browser):
 
     # Todavía hay una caja de texto invitándola a agregar otro item.
     # Ingresa "Usar plumas de pavo real para hacer una mosca"
-    inputbox = browser.find_element(By.ID, "id_new_item")
+    inputbox = browser.get_item_input_box()
     inputbox.send_keys("Usar plumas de pavo real para hacer una mosca")
     inputbox.send_keys(Keys.ENTER)
 
@@ -43,7 +43,7 @@ def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(browser):
     tc = TestCase()
     # Edith comienza una nueva lista de tareas pendientes
     browser.get(browser.base_url)
-    inputbox = browser.find_element(By.ID, "id_new_item")
+    inputbox = browser.get_item_input_box()
     inputbox.send_keys("Comprar plumas de pavo real")
     inputbox.send_keys(Keys.ENTER)
     browser.esperar_fila_en_tabla_de_lista("1. Comprar plumas de pavo real")
@@ -65,7 +65,7 @@ def test_varios_usuarios_pueden_iniciar_listas_en_urls_distintas(browser):
 
     # Francis inicia una nueva lista ingresando un nuevo item.
     # Es menos interesante que Edith
-    inputbox = browser.find_element(By.ID, "id_new_item")
+    inputbox = browser.get_item_input_box()
     inputbox.send_keys("Comprar leche")
     inputbox.send_keys(Keys.ENTER)
     browser.esperar_fila_en_tabla_de_lista("1. Comprar leche")
