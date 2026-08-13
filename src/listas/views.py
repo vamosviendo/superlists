@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect
 
+from listas.forms import ItemForm
 from listas.models import Item, Lista
 
 
@@ -8,6 +9,7 @@ from listas.models import Item, Lista
 
 
 def home_page(request):
+    # return render(request, "home.html", {"form": ItemForm()})
     return render(request, "home.html")
 
 
