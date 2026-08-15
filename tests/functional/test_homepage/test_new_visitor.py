@@ -16,7 +16,7 @@ def test_puede_empezar_una_lista_de_tareas(browser):
 
     # Se la invita a cargar una tarea inmediatamente
     inputbox = browser.get_item_input_box()
-    assert inputbox.get_attribute("placeholder") == "Ingrese una tarea pendiente"
+    assert inputbox.get_attribute("placeholder") == "Ingrese una tarea"
 
     # Tipea "Comprar plumas de pavo real" en una caja de texto
     inputbox.send_keys("Comprar plumas de pavo real")

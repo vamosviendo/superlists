@@ -8,28 +8,33 @@ def test_no_pueden_agregarse_items_vacios_a_la_lista(browser):
     browser.get(browser.base_url)
     browser.get_item_input_box().send_keys(Keys.ENTER)
 
-    # The home page refreshes, and there is an error message saying
-    # that list items cannot be blank
-    msg = browser.wait_for(
-        lambda: browser.find_element(By.CSS_SELECTOR, ".invalid-feedback")
+    # The browser intercepts the request, and does not load the list page
+    browser.wait_for(
+        lambda: browser.find_element(By.CSS_SELECTOR, "#id_texto:invalid")
     )
-    assert msg.text == "No se admiten items vacíos en la lista"
 
-    # She tries again with some text for the item, which now works
+    # She tries again with some text for the item and the error disappears
     browser.get_item_input_box().send_keys("Comprar leche")
+    browser.wait_for(
+        lambda: browser.find_element(By.CSS_SELECTOR, "#id_texto:valid")
+    )
+    # And she can submit it successfully
     browser.get_item_input_box().send_keys(Keys.ENTER)
     browser.esperar_fila_en_tabla_de_lista("1. Comprar leche")
 
     # Perversely, she now decides to submit a second blank list item
     browser.get_item_input_box().send_keys(Keys.ENTER)
 
-    # She receives a similar warning on the list page
-    msg = browser.wait_for(
-        lambda: browser.find_element(By.CSS_SELECTOR, ".invalid-feedback")
+    # Again, the browser will not comply
+    browser.esperar_fila_en_tabla_de_lista("1. Comprar leche")
+    browser.wait_for(
+        lambda: browser.find_element(By.CSS_SELECTOR, "#id_texto:invalid")
     )
-    assert msg.text == "No se admiten items vacíos en la lista"
 
     # And she can correct it by filling some text in
     browser.get_item_input_box().send_keys("Hacer té")
+    browser.wait_for(
+        lambda: browser.find_element(By.CSS_SELECTOR, "#id_texto:valid")
+    )
     browser.get_item_input_box().send_keys(Keys.ENTER)
     browser.esperar_fila_en_tabla_de_lista("2. Hacer té")

@@ -11,32 +11,34 @@ class ItemValidationTest(FunctionalTest):
         self.browser.get(self.live_server_url)
         self.get_item_input_box().send_keys(Keys.ENTER)
 
-        # The home page refreshes, and there is an error message saying
-        # that list items cannot be blank
+        # The browser intercepts the request, and does not load the list page
         self.wait_for(
-            lambda: self.assertEqual(
-                self.browser.find_element(By.CSS_SELECTOR, ".invalid-feedback").text,
-                "No se admiten items vacíos en la lista"
-            )
+            lambda: self.browser.find_element(By.CSS_SELECTOR, "#id_texto:invalid"),
         )
 
-        # She tries again with some text for the item, which now works
+        # She tries again with some text for the item and the error disappears
         self.get_item_input_box().send_keys("Comprar leche")
+        self.wait_for(
+            lambda: self.browser.find_element(By.CSS_SELECTOR, "#id_texto:valid"),
+        )
+
+        # And she can submit it successfully
         self.get_item_input_box().send_keys(Keys.ENTER)
         self.esperar_fila_en_tabla_de_lista("1. Comprar leche")
 
         # Perversely, she now decides to submit a second blank list item
         self.get_item_input_box().send_keys(Keys.ENTER)
 
-        # She receives a similar warning on the list page
+        # Again, the browser will not comply
+        self.esperar_fila_en_tabla_de_lista("1. Comprar leche")
         self.wait_for(
-            lambda: self.assertEqual(
-                self.browser.find_element(By.CSS_SELECTOR, ".invalid-feedback").text,
-                "No se admiten items vacíos en la lista",
-            )
+            lambda: self.browser.find_element(By.CSS_SELECTOR, "#id_texto:invalid")
         )
 
         # And she can correct it by filling some text in
         self.get_item_input_box().send_keys("Hacer té")
+        self.wait_for(
+            lambda: self.browser.find_element(By.CSS_SELECTOR, "#id_texto:valid")
+        )
         self.get_item_input_box().send_keys(Keys.ENTER)
         self.esperar_fila_en_tabla_de_lista("2. Hacer té")

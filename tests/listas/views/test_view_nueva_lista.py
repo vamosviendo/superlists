@@ -1,6 +1,11 @@
 from pytest_django import asserts
 
+from listas.forms import EMPTY_ITEM_ERROR
 from listas.models import Item, Lista
+
+
+def _postear_input_invalido(client):
+    return client.post("/listas/nueva", data={"texto": ""})
 
 
 def test_puede_guardar_un_request_POST(client):
@@ -16,15 +21,18 @@ def test_redirige_despues_de_POST(client):
     asserts.assertRedirects(response, f"/listas/{lista_nueva.id}/")
 
 
-def test_errores_de_validacion_son_devueltos_a_template_home(client):
-    response = client.post("/listas/nueva", data={"texto": ""})
-    assert response.status_code == 200
-    asserts.assertTemplateUsed(response, "home.html")
-    expected_error = "No se admiten items vacíos en la lista"
-    asserts.assertContains(response, expected_error)
-
-
-def test_items_invalidos_no_se_guardan(client):
-    client.post("/listas/nueva", data={"texto": ""})
+def test_con_input_invalido_no_se_guarda_nada_en_la_bd(client):
+    _postear_input_invalido(client)
     assert Lista.objects.count() == 0
     assert Item.objects.count() == 0
+
+
+def test_con_input_invalido_se_muestra_template_de_lista(client):
+    response = _postear_input_invalido(client)
+    assert response.status_code == 200
+    asserts.assertTemplateUsed(response, "home.html")
+
+
+def test_con_input_invalido_se_muestra_error_en_la_pagina(client):
+    response = _postear_input_invalido(client)
+    asserts.assertContains(response, EMPTY_ITEM_ERROR)

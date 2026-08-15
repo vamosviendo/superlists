@@ -3,7 +3,13 @@ import lxml.html
 import pytest
 from pytest_django import asserts
 
+from listas.forms import EMPTY_ITEM_ERROR
 from listas.models import Item, Lista
+
+
+def _postear_input_invalido(client):
+    milista = Lista.objects.create()
+    return client.post(f"/listas/{milista.id}/", data={"texto": ""})
 
 
 @pytest.fixture
@@ -65,12 +71,17 @@ def test_POST_redirige_a_view_de_lista(client, milista):
     asserts.assertRedirects(response, f"/listas/{lista_correcta.id}/")
 
 
-def test_errores_de_validacion_llegan_a_pagina_de_lista(client, milista):
-    response = client.post(
-        f"/listas/{milista.id}/",
-        data={"texto": ""},
-    )
+def test_con_input_invalido_no_se_guarda_nada_en_la_bd(client):
+    _postear_input_invalido(client)
+    assert Item.objects.count() == 0
+
+
+def test_con_input_invalido_se_muestra_template_de_lista(client):
+    response = _postear_input_invalido(client)
     assert response.status_code == 200
     asserts.assertTemplateUsed(response, "lista.html")
-    expected_error = "No se admiten items vacíos en la lista"
-    asserts.assertContains(response, expected_error)
+
+
+def test_con_input_invalido_se_muestra_error_en_la_pagina(client):
+    response = _postear_input_invalido(client)
+    asserts.assertContains(response, EMPTY_ITEM_ERROR)

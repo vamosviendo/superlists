@@ -13,19 +13,10 @@
           <h1 class="display-1 mb-5">{% block header_text %}{% endblock %}</h1>
 
           <form method="POST" action="{% block form_action %}{% endblock %}">
-            {% if form %}
-              {{ form.texto }}
-            {% else %}
-              <input
-                  class="form-control form-control-lg {% if error %}is-invalid{% endif %}""
-                  name="texto"
-                  id="id_texto"
-                  placeholder="Ingrese una tarea pendiente"
-              />
-            {% endif %}
+            {{ form.texto }}
             {% csrf_token %}
-            {% if error %}
-              <div class="invalid-feedback">{{ error }}</div>
+            {% if form.errors %}
+              <div class="invalid-feedback">{{ form.errors.texto }}</div>
             {% endif %}
             <button class="btn btn-primary btn-lg mt-3" type="submit">Agregar</button>
           </form>

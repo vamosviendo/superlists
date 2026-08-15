@@ -20,7 +20,7 @@ class NewVisitorTest(FunctionalTest):
 
         # Se la invita a cargar una tarea inmediatamente
         inputbox = self.get_item_input_box()
-        self.assertEqual(inputbox.get_attribute("placeholder"), "Ingrese una tarea pendiente")
+        self.assertEqual(inputbox.get_attribute("placeholder"), "Ingrese una tarea")
 
         # Tipea "Comprar plumas de pavo real" en una caja de texto
         inputbox.send_keys("Comprar plumas de pavo real")

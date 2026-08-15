@@ -1,7 +1,10 @@
+import html
+
 import lxml.html
 
 from django.test import TestCase
 
+from listas.forms import EMPTY_ITEM_ERROR
 from listas.models import Item, Lista
 
 
@@ -20,6 +23,9 @@ class HomePageTest(TestCase):
 
 
 class NewListViewTest(TestCase):
+    def postear_input_invalido(self):
+        return self.client.post("/listas/nueva", data={"texto": ""})
+
     def test_puede_guardar_un_request_POST(self):
         self.client.post("/listas/nueva", data={"texto": "Un nuevo item de la lista"})
 
@@ -32,20 +38,25 @@ class NewListViewTest(TestCase):
         lista_nueva = Lista.objects.get()
         self.assertRedirects(response, f"/listas/{lista_nueva.id}/")
 
-    def test_errores_de_validacion_son_devueltos_a_template_home(self):
-        response = self.client.post("/listas/nueva", data={"texto": ""})
+    def test_con_input_invalido_no_se_guarda_nada_en_la_bd(self):
+        self.postear_input_invalido()
+        self.assertEqual(Item.objects.count(), 0)
+
+    def test_con_input_invalido_se_muestra_template_de_lista(self):
+        response = self.postear_input_invalido()
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "home.html")
-        expected_error = "No se admiten items vacíos en la lista"
-        self.assertContains(response, expected_error)
 
-    def test_items_invalidos_no_se_guardan(self):
-        self.client.post("/listas/nueva", data={"texto": ""})
-        self.assertEqual(Lista.objects.count(), 0)
-        self.assertEqual(Item.objects.count(), 0)
+    def test_con_input_invalido_se_muestra_error_en_la_pagina(self):
+        response = self.postear_input_invalido()
+        self.assertContains(response, html.escape(EMPTY_ITEM_ERROR))
 
 
 class ListViewTest(TestCase):
+    def post_invalid_input(self):
+        milista = Lista.objects.create()
+        return self.client.post(f"/listas/{milista.id}/", data={"texto": ""})
+
     def test_usa_template_lista(self):
         milista = Lista.objects.create()
         response = self.client.get(f"/listas/{milista.id}/")
@@ -98,13 +109,15 @@ class ListViewTest(TestCase):
 
         self.assertRedirects(response, f"/listas/{lista_correcta.id}/")
 
-    def test_errores_de_validacion_llegan_a_pagina_de_listas(self):
-        lista_ = Lista.objects.create()
-        response = self.client.post(
-            f"/listas/{lista_.id}/",
-            data={"texto": ""},
-        )
+    def test_con_input_invalido_no_se_guarda_nada_en_la_bd(self):
+        self.post_invalid_input()
+        self.assertEqual(Item.objects.count(), 0)
+
+    def test_con_input_invalido_se_muestra_template_de_lista(self):
+        response = self.post_invalid_input()
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "lista.html")
-        expected_error = "No se admiten items vacíos en la lista"
-        self.assertContains(response, expected_error)
+
+    def test_con_input_invalido_se_muestra_error_en_la_pagina(self):
+        response = self.post_invalid_input()
+        self.assertContains(response, html.escape(EMPTY_ITEM_ERROR))
