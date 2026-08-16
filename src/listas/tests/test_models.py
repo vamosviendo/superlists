@@ -49,3 +49,17 @@ class ListAndItemModelTest(TestCase):
     def test_get_absolute_url(self):
         milista = Lista.objects.create()
         self.assertEqual(milista.get_absolute_url(), f"/listas/{milista.id}/")
+
+    def test_items_duplicados_son_no_validos(self):
+        milista = Lista.objects.create()
+        Item.objects.create(lista=milista, texto="Un item")
+        with self.assertRaises(ValidationError):
+            item_duplicado = Item(lista=milista, texto="Un item")
+            item_duplicado.full_clean()
+
+    def test_items_duplicados_son_validos_si_son_de_otra_lista(self):
+        milista = Lista.objects.create()
+        otra_lista = Lista.objects.create()
+        Item.objects.create(lista=milista, texto="Un item")
+        item = Item(lista=otra_lista, texto="Un item")
+        item.full_clean()
