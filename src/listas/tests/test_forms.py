@@ -1,4 +1,4 @@
-from unittest import TestCase
+from django.test import TestCase
 
 from listas.forms import ItemForm, EMPTY_ITEM_ERROR
 from listas.models import Item, Lista

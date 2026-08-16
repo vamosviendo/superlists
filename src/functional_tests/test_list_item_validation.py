@@ -42,3 +42,24 @@ class ItemValidationTest(FunctionalTest):
         )
         self.get_item_input_box().send_keys(Keys.ENTER)
         self.esperar_fila_en_tabla_de_lista("2. Hacer té")
+
+    def test_no_pueden_agregarse_items_duplicados_a_la_lista(self):
+        # Edith goest to the home page and starts a new list
+        self.browser.get(self.live_server_url)
+        self.get_item_input_box().send_keys("Comprar cosas")
+        self.get_item_input_box().send_keys(Keys.ENTER)
+        self.esperar_fila_en_tabla_de_lista("1. Comprar cosas")
+
+        # She accidentally tries to enter a duplicate item
+        self.get_item_input_box().send_keys("Comprar cosas")
+        self.get_item_input_box().send_keys(Keys.ENTER)
+
+        # She sees a helpful error message
+        self.wait_for(
+            lambda: self.assertEqual(
+                self.browser.find_element(
+                    By.CSS_SELECTOR, ".invalid-feedback"
+                ).text,
+                "Ya tiene esto en su lista"
+            )
+        )

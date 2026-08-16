@@ -38,3 +38,20 @@ def test_no_pueden_agregarse_items_vacios_a_la_lista(browser):
     )
     browser.get_item_input_box().send_keys(Keys.ENTER)
     browser.esperar_fila_en_tabla_de_lista("2. Hacer té")
+
+
+def test_no_pueden_agregarse_items_duplicados_a_la_lista(browser):
+    # Edith goest to the home page and starts a new list
+    browser.get(browser.base_url)
+    browser.get_item_input_box().send_keys("Comprar cosas")
+    browser.get_item_input_box().send_keys(Keys.ENTER)
+    browser.esperar_fila_en_tabla_de_lista("1. Comprar cosas")
+
+    # She accidentally tries to enter a duplicate item
+    browser.get_item_input_box().send_keys("Comprar cosas")
+    browser.get_item_input_box().send_keys(Keys.ENTER)
+
+    # She sees a helpful error message
+    assert browser.wait_for(
+        lambda: browser.find_element(By.CSS_SELECTOR, ".invalid-feedback").text
+    ) == "Ya tiene esto en su lista"
