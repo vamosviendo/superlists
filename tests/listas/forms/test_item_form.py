@@ -1,4 +1,5 @@
 from listas.forms import ItemForm, EMPTY_ITEM_ERROR
+from listas.models import Item
 
 
 def test_form_item_input_has_placeholder_and_css_classes():
@@ -14,3 +15,11 @@ def test_form_validation_for_blank_items():
     form = ItemForm(data={"texto": ""})
     assert not form.is_valid()
     assert form.errors["texto"] == [EMPTY_ITEM_ERROR]
+
+
+def test_form_save_handles_saving_to_a_list(milista):
+    form = ItemForm(data={"texto": "hacerme"})
+    new_item = form.save(lista=milista)
+    assert new_item == Item.objects.get()
+    assert new_item.texto == "hacerme"
+    assert new_item.lista == milista

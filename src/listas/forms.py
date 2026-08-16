@@ -16,9 +16,13 @@ class ItemForm(forms.models.ModelForm):
                     "class": "form-control form-control-lg",
                 }
             ),
-        }
+       }
         error_messages = {
             "texto": {
                 "required": EMPTY_ITEM_ERROR,
             }
         }
+
+    def save(self, lista):
+        self.instance.lista = lista
+        return super().save()

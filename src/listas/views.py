@@ -16,10 +16,9 @@ def nueva_lista(request):
     form = ItemForm(data=request.POST)
     if form.is_valid():
         nulist = Lista.objects.create()
-        Item.objects.create(texto=request.POST["texto"], lista=nulist)
+        form.save(lista=nulist)
         return redirect(nulist)
     else:
-        print("ERRORES:", form.errors)
         return render(request, "home.html", {"form": form})
 
 
@@ -30,9 +29,7 @@ def view_lista(request, lista_id):
     if request.method == "POST":
         form = ItemForm(data=request.POST)
         if form.is_valid():
-            Item.objects.create(texto=request.POST["texto"], lista=nuestra_lista)
+            form.save(lista=nuestra_lista)
             return redirect(nuestra_lista)
 
-    return render(
-        request, "lista.html", {"lista": nuestra_lista, "form": form}
-    )
+    return render(request, "lista.html", {"lista": nuestra_lista, "form": form})
