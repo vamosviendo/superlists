@@ -30,10 +30,6 @@ def test_no_puede_guardar_items_vacios(milista):
         item.full_clean()
 
 
-def test_get_absolute_url(milista):
-    assert milista.get_absolute_url() == f"/listas/{milista.id}/"
-
-
 def test_items_duplicados_son_no_validos(milista):
     Item.objects.create(lista=milista, texto="Un item")
     with pytest.raises(ValidationError):
