@@ -44,8 +44,21 @@ class ItemModelTest(TestCase):
         item = Item(lista=otra_lista, texto="Un item")
         item.full_clean()
 
+    def test_string_representation(self):
+        item = Item(texto="Un texto")
+        self.assertEqual(str(item), "Un texto")
 
 class ListaModelTest(TestCase):
     def test_get_absolute_url(self):
         milista = Lista.objects.create()
         self.assertEqual(milista.get_absolute_url(), f"/listas/{milista.id}/")
+
+    def test_list_items_order(self):
+        milista = Lista.objects.create()
+        item1 = Item.objects.create(lista=milista, texto="i1")
+        item2 = Item.objects.create(lista=milista, texto="item 2")
+        item3 = Item.objects.create(lista=milista, texto="3")
+        self.assertEqual(
+            list(milista.item_set.all()),
+            [item1, item2, item3],
+        )

@@ -4,7 +4,7 @@ import lxml.html
 
 from django.test import TestCase
 
-from listas.forms import EMPTY_ITEM_ERROR
+from listas.forms import DUPLICATE_ITEM_ERROR, EMPTY_ITEM_ERROR
 from listas.models import Item, Lista
 
 
@@ -121,3 +121,17 @@ class ListViewTest(TestCase):
     def test_con_input_invalido_se_muestra_error_en_la_pagina(self):
         response = self.post_invalid_input()
         self.assertContains(response, html.escape(EMPTY_ITEM_ERROR))
+
+    def test_errores_de_validacion_de_item_duplicado_conducen_a_pagina_de_listas(self):
+        milista = Lista.objects.create()
+        Item.objects.create(lista=milista, texto="Un item")
+
+        response = self.client.post(
+            f"/listas/{milista.id}/",
+            data={"texto": "Un item"}
+        )
+
+        expected_error = html.escape(DUPLICATE_ITEM_ERROR)
+        self.assertContains(response, expected_error)
+        self.assertTemplateUsed(response, "lista.html")
+        self.assertEqual(Item.objects.count(), 1)

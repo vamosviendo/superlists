@@ -1,25 +1,14 @@
 import lxml.html
 
-import pytest
 from pytest_django import asserts
 
-from listas.forms import EMPTY_ITEM_ERROR
+from listas.forms import DUPLICATE_ITEM_ERROR, EMPTY_ITEM_ERROR
 from listas.models import Item, Lista
 
 
 def _postear_input_invalido(client):
     milista = Lista.objects.create()
     return client.post(f"/listas/{milista.id}/", data={"texto": ""})
-
-
-@pytest.fixture
-def item1(milista):
-    return Item.objects.create(texto="Item 1", lista=milista)
-
-
-@pytest.fixture
-def item2(milista):
-    return Item.objects.create(texto="Item 2", lista=milista)
 
 
 def test_usa_template_lista(client, milista):
@@ -36,13 +25,13 @@ def test_muestra_form_de_entrada(client, milista):
     assert "texto" in [input.get("name") for input in inputs]
 
 
-def test_muestra_solo_los_items_de_la_lista(client, milista, item1, item2):
+def test_muestra_solo_los_items_de_la_lista(client, milista, item, item2):
     otra_lista = Lista.objects.create()
     Item.objects.create(texto="Item de otra lista", lista=otra_lista)
 
     response = client.get(f"/listas/{milista.id}/")
 
-    asserts.assertContains(response, item1.texto)
+    asserts.assertContains(response, item.texto)
     asserts.assertContains(response, item2.texto)
     asserts.assertNotContains(response, "Item de otra lista")
 
@@ -85,3 +74,14 @@ def test_con_input_invalido_se_muestra_template_de_lista(client):
 def test_con_input_invalido_se_muestra_error_en_la_pagina(client):
     response = _postear_input_invalido(client)
     asserts.assertContains(response, EMPTY_ITEM_ERROR)
+
+
+def test_errores_de_valiacion_de_item_duplicado_conducen_a_pagina_de_lista(client, milista, item):
+    response = client.post(
+        f"/listas/{milista.id}/",
+        data={"texto": item.texto}
+    )
+    expected_error = DUPLICATE_ITEM_ERROR
+    asserts.assertContains(response, expected_error)
+    asserts.assertTemplateUsed(response, "lista.html")
+    assert Item.objects.count() == 1

@@ -1,8 +1,7 @@
-from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect
 
-from listas.forms import ItemForm, EMPTY_ITEM_ERROR
-from listas.models import Item, Lista
+from listas.forms import ExistingListItemForm, ItemForm
+from listas.models import Lista
 
 
 # Create your views here.
@@ -24,12 +23,12 @@ def nueva_lista(request):
 
 def view_lista(request, lista_id):
     nuestra_lista = Lista.objects.get(id=lista_id)
-    form = ItemForm()
+    form = ExistingListItemForm(lista=nuestra_lista)
 
     if request.method == "POST":
-        form = ItemForm(data=request.POST)
+        form = ExistingListItemForm(lista=nuestra_lista, data=request.POST)
         if form.is_valid():
-            form.save(lista=nuestra_lista)
+            form.save()
             return redirect(nuestra_lista)
 
     return render(request, "lista.html", {"lista": nuestra_lista, "form": form})

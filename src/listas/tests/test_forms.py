@@ -23,6 +23,15 @@ class ItemFormTest(TestCase):
         self.assertFalse(form.is_valid())
         self.assertEqual(form.errors["texto"], [EMPTY_ITEM_ERROR])
 
+    def test_invalid_form_has_bootstrap_is_invalid_css_class(self):
+        form = ItemForm(data={"texto": ""})
+        self.assertFalse(form.is_valid())
+        field = form.fields["texto"]
+        self.assertEqual(
+            field.widget.attrs["class"],
+            "form-control form-control-lg is-invalid",
+        )
+
     def test_form_save_handles_saving_to_a_list(self):
         milista = Lista.objects.create()
         form = ItemForm(data={"texto": "hacerme"})
@@ -50,3 +59,10 @@ class ExistingListItemFormTest(TestCase):
         form = ExistingListItemForm(lista=milista, data={"texto": "Un item"})
         self.assertFalse(form.is_valid())
         self.assertEqual(form.errors["texto"], [DUPLICATE_ITEM_ERROR])
+
+    def test_form_save(self):
+        milista = Lista.objects.create()
+        form = ExistingListItemForm(lista=milista, data={"texto": "Un item"})
+        self.assertTrue(form.is_valid())
+        nuevo_item = form.save()
+        self.assertEqual(nuevo_item, Item.objects.get())

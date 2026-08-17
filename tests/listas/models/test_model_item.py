@@ -42,3 +42,8 @@ def test_items_duplicados_son_validos_si_son_de_otra_lista(milista):
     Item.objects.create(lista=milista, texto="Un item")
     item = Item(lista=otra_lista, texto="Un item")
     item.full_clean()
+
+
+def test_string_representation():
+    item = Item(texto="Un texto")
+    assert str(item) == "Un texto"

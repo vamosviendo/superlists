@@ -17,6 +17,14 @@ def test_form_validation_for_blank_items():
     assert form.errors["texto"] == [EMPTY_ITEM_ERROR]
 
 
+def test_invalid_form_has_bootstrap_is_invalid_css_class():
+    form = ItemForm(data={"texto": ""})
+    assert not form.is_valid()
+    field = form.fields["texto"]
+    assert field.widget.attrs["class"] == "form-control form-control-lg is-invalid"
+
+
+
 def test_form_save_handles_saving_to_a_list(milista):
     form = ItemForm(data={"texto": "hacerme"})
     new_item = form.save(lista=milista)

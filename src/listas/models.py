@@ -13,4 +13,8 @@ class Item(models.Model):
     lista = models.ForeignKey(Lista, default=None, on_delete=models.CASCADE)
 
     class Meta:
+        ordering = ["id", ]
         unique_together = ('lista', 'texto')
+
+    def __str__(self):
+        return self.texto

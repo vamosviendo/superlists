@@ -24,6 +24,12 @@ class ItemForm(forms.models.ModelForm):
             }
         }
 
+    def is_valid(self):
+        result = super().is_valid()
+        if not result:
+            self.fields["texto"].widget.attrs["class"] += " is-invalid"
+        return result
+
     def save(self, lista):
         self.instance.lista = lista
         return super().save()
@@ -39,3 +45,6 @@ class ExistingListItemForm(ItemForm):
         if self.instance.lista.item_set.filter(texto=texto).exists():
             raise forms.ValidationError(DUPLICATE_ITEM_ERROR)
         return texto
+
+    def save(self, *args, **kwargs):
+        return forms.models.ModelForm.save(self, *args, **kwargs)
