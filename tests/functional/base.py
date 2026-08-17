@@ -38,3 +38,6 @@ class MiFirefox(webdriver.Firefox):
 
     def get_item_input_box(self):
         return self.find_element(By.ID, "id_texto")
+
+    def get_error_element(self):
+        return self.find_element(By.CSS_SELECTOR, ".invalid-feedback")
