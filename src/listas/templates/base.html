@@ -13,10 +13,21 @@
           <h1 class="display-1 mb-5">{% block header_text %}{% endblock %}</h1>
 
           <form method="POST" action="{% block form_action %}{% endblock %}">
-            {{ form.texto }}
+            <input
+                id="id_texto"
+                name="texto"
+                class="form-control form-control-lg
+                       {% if form.errors %}is-invalid{% endif %}"
+                placeholder="Ingrese una tarea"
+                value="{{ form.texto.value|default:'' }}"
+                aria-describedby="id_texto_feedback"
+                required
+            />
             {% csrf_token %}
             {% if form.errors %}
-              <div class="invalid-feedback">{{ form.errors.texto }}</div>
+              <div id="id_texto_feedback" class="invalid-feedback">
+                {{ form.errors.texto.0 }}
+              </div>
             {% endif %}
             <button class="btn btn-primary btn-lg mt-3" type="submit">Agregar</button>
           </form>

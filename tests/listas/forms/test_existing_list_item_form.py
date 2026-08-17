@@ -6,11 +6,6 @@ from listas.forms import (
 from listas.models import Item
 
 
-def test_form_renders_item_text_input(milista):
-    form = ExistingListItemForm(lista=milista)
-    assert 'placeholder="Ingrese una tarea"' in form.as_p()
-
-
 def test_form_validation_for_blank_items(milista):
     form = ExistingListItemForm(lista=milista, data={"texto": ""})
     assert not form.is_valid()

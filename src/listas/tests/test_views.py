@@ -122,6 +122,12 @@ class ListViewTest(TestCase):
         response = self.post_invalid_input()
         self.assertContains(response, html.escape(EMPTY_ITEM_ERROR))
 
+    def test_con_input_invalido_se_agrega_clase_is_invalid(self):
+        response = self.post_invalid_input()
+        parsed = lxml.html.fromstring(response.content)
+        [input] = parsed.cssselect("input[name=texto]")
+        self.assertIn("is-invalid", set(input.classes))
+
     def test_errores_de_validacion_de_item_duplicado_conducen_a_pagina_de_listas(self):
         milista = Lista.objects.create()
         Item.objects.create(lista=milista, texto="Un item")

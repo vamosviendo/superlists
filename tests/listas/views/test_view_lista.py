@@ -76,6 +76,13 @@ def test_con_input_invalido_se_muestra_error_en_la_pagina(client):
     asserts.assertContains(response, EMPTY_ITEM_ERROR)
 
 
+def test_con_input_invalido_se_agrega_clase_is_invalid(client):
+    response = _postear_input_invalido(client)
+    parsed = lxml.html.fromstring(response.content)
+    [input] = parsed.cssselect("input[name=texto]")
+    assert "is-invalid" in set(input.classes)
+
+
 def test_errores_de_valiacion_de_item_duplicado_conducen_a_pagina_de_lista(client, milista, item):
     response = client.post(
         f"/listas/{milista.id}/",
