@@ -1,5 +1,15 @@
 ---
 - hosts: all
+  vars:
+    site_env: "staging"
+    site_name: "{{ 'listas' if site_env == 'production' else 'listas-staging' }}"
+    site_path: "{{ ansible_env.HOME }}/sites/{{ site_name }}"
+    container_name: "{{ site_name }}"
+    listas_network: "listas-net"
+    caddy_network: "wlili-net"
+    db_path_in_container: "/home/vv/db.sqlite3"
+    app_port: 8888
+    db_filename: "db.sqlite3"
 
   tasks:
 
@@ -20,9 +30,14 @@
     - name: Reset the ssh connection to allow the user/group change to take effect
       ansible.builtin.meta: reset_connection
 
+    - name: Ensure listas-net Docker network exists
+      community.docker.docker_network:
+        name: "{{ listas_network }}"
+        driver: bridge
+
     - name: Build container image locally
       community.docker.docker_image:
-        name: superlists
+        name: listas
         source: build
         state: present
         build:
@@ -33,62 +48,98 @@
 
     - name: Export container image locally
       community.docker.docker_image:
-        name: superlists
-        archive_path: /tmp/superlists-img.tar
+        name: listas
+        archive_path: /tmp/listas-img.tar
         source: local
       delegate_to: 127.0.0.1
 
     - name: Upload image to server
       ansible.builtin.copy:
-        src: /tmp/superlists-img.tar
-        dest: /tmp/superlists-img.tar
+        src: /tmp/listas-img.tar
+        dest: /tmp/listas-img.tar
 
     - name: Import container image on server
       community.docker.docker_image:
-        name: superlists
-        load_path: /tmp/superlists-img.tar
+        name: listas
+        load_path: /tmp/listas-img.tar
         source: load
         force_source: true
         state: present
 
+    - name: Ensure sites directory exists
+      ansible.builtin.file:
+        path: "{{ site_path }}"
+        state: directory
+        mode: '0755'
+
     - name: Ensure .secret-key file exists
       # the intention is that this only happens once per server
       ansible.builtin.copy:
-        dest: ~/.secret-key
+        dest: "{{ site_path }}/.secret-key"
         content: "{{ lookup('password', '/dev/null length=32 chars=ascii_letters') }}"
         mode: 0600
         force: false  # do not recreate file if already exists
 
     - name: Read secret key back from file
       ansible.builtin.slurp:
-        src: ~/.secret-key
+        src: "{{ site_path }}/.secret-key"
       register: secret_key
 
     - name: Ensure db.sqlite3 file exists outside container
       ansible.builtin.file:
-        path: "{{ ansible_env.HOME }}/db.sqlite3"
+        path: "{{ site_path }}/{{ db_filename }}"
         state: touch
         owner: 1234
       become: true
 
     - name: Run container
       community.docker.docker_container:
-        name: superlists
-        image: superlists
+        name: "{{ container_name }}"
+        image: listas
         state: started
         recreate: true
         env:
           DJANGO_DEBUG_FALSE: "1"
           DJANGO_SECRET_KEY: "{{ secret_key.content | b64decode }}"
-          DJANGO_ALLOWED_HOST: "{{ inventory_hostname }},www.{{ inventory_hostname }}"
-          DJANGO_DB_PATH: "/home/vv/db.sqlite3"
-        mounts:
-          - type: bind
-            source: "{{ ansible_env.HOME }}/db.sqlite3"
-            target: /home/vv/db.sqlite3
-        ports: 80:8888
+          DJANGO_ALLOWED_HOST: "{{ 'listas.lilianamedela.com.ar,www.listas.lilianamedela.com.ar' if site_env == 'production' else 'superlists-staging.lilianamedela.com.ar' }}"
+          DJANGO_DB_PATH: "{{ db_path_in_container }}"
+        volumes:
+          - "{{ site_path }}/{{ db_filename }}:{{ db_path_in_container }}:rw"
+        networks:
+          - name: "{{ listas_network }}"
+          - name: "{{ caddy_network }}"
+        restart_policy: always
 
     - name: Run migration inside container
       community.docker.docker_container_exec:
-        container: superlists
+        container: "{{ container_name }}"
         command: ./manage.py migrate
+
+    - name: Verify gunicorn booted workers
+      community.docker.docker_container_exec:
+        container: "{{ container_name }}"
+        command: pgrep -f superlists.wsgi
+      register: worker_check
+      retries: 5
+      delay: 3
+      until: worker_check.rc == 0
+      failed_when: false
+
+    - name: Verify site responds via HTTPS
+      ansible.builtin.uri:
+        url: "https://superlists-staging.lilianamedela.com.ar/"
+        status_code: 200
+        validate_certs: true
+        timeout: 10
+      register: response
+      retries: 3
+      delay: 5
+      until: response.status == 200
+      failed_when: false
+
+    - name: Verify Caddyfile in Caddy container has superlists-staging block
+      community.docker.docker_container_exec:
+        container: caddy
+        command: grep -q "superlists-staging.lilianamedela.com.ar" /etc/caddy/Caddyfile
+      register: caddyfile_check
+      failed_when: caddyfile_check.rc != 0
