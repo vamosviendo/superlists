@@ -26,6 +26,10 @@ if "DJANGO_DEBUG_FALSE" in os.environ:
     SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
     ALLOWED_HOSTS = [h.strip() for h in os.environ["DJANGO_ALLOWED_HOST"].split(",")]
     db_path = os.environ["DJANGO_DB_PATH"]
+    CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 else:
     DEBUG = True
     SECRET_KEY = 'django-insecure-_7ehb=jmi@@ita2*oep6aswwfe&)rjr1y+j(d(97up)&v0unri'
